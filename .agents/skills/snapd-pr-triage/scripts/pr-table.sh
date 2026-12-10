@@ -51,6 +51,7 @@ for pr in $prs; do
   head_sha="$(jq -r .head.sha <<<"$d")"
   title="$(jq -r .title <<<"$d")"
   draft="$(jq -r '.draft // false' <<<"$d")"
+  link="[#${pr}](https://github.com/${owner}/${repo}/pull/${pr})"
   # Map GitHub's mergeable_state onto a shorthand:
   #   blocked       -> checks are not complete
   #   unstable      -> some checks failed, but the PR can still be merged
@@ -87,7 +88,7 @@ for pr in $prs; do
     --jq '[.workflow_runs[] | select(.name == "Tests")]' 2>/dev/null || echo '[]')"
 
   if [ "$(jq length <<<"$runs")" -eq 0 ]; then
-    printf '%s\t%s\t%s\tno\t-\t-\tno\n' "$pr" "$title" "$mergeable"
+    printf '%s\t%s\t%s\tno\t-\t-\tno\n' "$link" "$title" "$mergeable"
     continue
   fi
 
@@ -100,7 +101,7 @@ for pr in $prs; do
     pending=yes
   fi
   printf '%s\t%s\t%s\tyes\t%s\t%s\t%s\n' \
-    "$pr" "$title" "$mergeable" "$attempts" "$((attempts - 1))" "$pending"
+    "$link" "$title" "$mergeable" "$attempts" "$((attempts - 1))" "$pending"
 done
 
 echo
