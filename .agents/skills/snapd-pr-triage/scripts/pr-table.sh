@@ -44,7 +44,7 @@ prs="$(
   } | sort -un
 )"
 
-echo '#id	title	mergeable	tests_reached	tests_attempts	tests_reruns	tests_pending'
+echo '#id	title	mergeable	checks	tests_reached	tests_attempts	tests_reruns	tests_pending'
 
 for pr in $prs; do
   d="$(gh api "repos/${owner}/${repo}/pulls/${pr}")"
@@ -52,6 +52,17 @@ for pr in $prs; do
   title="$(jq -r .title <<<"$d")"
   draft="$(jq -r '.draft // false' <<<"$d")"
   link="[#${pr}](https://github.com/${owner}/${repo}/pull/${pr})"
+  # Check runs on the HEAD commit: completed / total (GitHub shows this as
+  # the "101/103 checks" label on the PR page).
+  check_pages="$(gh api --paginate "repos/${owner}/${repo}/commits/${head_sha}/check-runs?per_page=100" \
+    --jq '[.check_runs[]]' 2>/dev/null || echo '[]')"
+  checks_total="$(jq -s 'add | length' <<<"$check_pages" 2>/dev/null || echo 0)"
+  checks_done="$(jq -s 'add | map(select(.status == "completed")) | length' <<<"$check_pages" 2>/dev/null || echo 0)"
+  if [ "$checks_total" -gt 0 ]; then
+    checks="${checks_done}/${checks_total}"
+  else
+    checks='-'
+  fi
   # Map GitHub's mergeable_state onto a shorthand:
   #   blocked       -> checks are not complete
   #   unstable      -> some checks failed, but the PR can still be merged
@@ -88,7 +99,7 @@ for pr in $prs; do
     --jq '[.workflow_runs[] | select(.name == "Tests")]' 2>/dev/null || echo '[]')"
 
   if [ "$(jq length <<<"$runs")" -eq 0 ]; then
-    printf '%s\t%s\t%s\tno\t-\t-\tno\n' "$link" "$title" "$mergeable"
+    printf '%s\t%s\t%s\t%s\tno\t-\t-\tno\n' "$link" "$title" "$mergeable" "$checks"
     continue
   fi
 
@@ -100,8 +111,8 @@ for pr in $prs; do
   else
     pending=yes
   fi
-  printf '%s\t%s\t%s\tyes\t%s\t%s\t%s\n' \
-    "$link" "$title" "$mergeable" "$attempts" "$((attempts - 1))" "$pending"
+  printf '%s\t%s\t%s\t%s\tyes\t%s\t%s\t%s\n' \
+    "$link" "$title" "$mergeable" "$checks" "$attempts" "$((attempts - 1))" "$pending"
 done
 
 echo

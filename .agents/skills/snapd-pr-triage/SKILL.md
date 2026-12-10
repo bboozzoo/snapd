@@ -38,13 +38,13 @@ Options (each relaxes one filter, off by default):
 
 The script prints a TSV (header line starts with `#`). Render it as a markdown
 table in the reply with these columns: `#id`, `title` (prefix `[DRAFT]` when
-draft), `mergeable`, `tests reached` (yes/no), `tests attempts` (run_attempt of
-the newest Tests run on HEAD), `tests re-runs` (attempts − 1), `tests pending`
-(yes/no). The `#id` field is already a markdown link
+draft), `mergeable`, `checks` (completed/total check runs on the latest HEAD,
+e.g. `101/103`, `-` when none), `tests reached` (yes/no), `tests attempts`
+(run_attempt of the newest Tests run on HEAD), `tests re-runs` (attempts − 1),
+`tests pending` (yes/no). The `#id` field is already a markdown link
 (`[#<n>](https://github.com/canonical/snapd/pull/<n>)`) — put it in the cell
 verbatim so it renders as a clickable link. `mergeable` is a shorthand derived
-from GitHub's
-`mergeable_state`:
+from GitHub's `mergeable_state`:
 
 - `blocked` — checks are not complete (required checks pending or failing)
 - `unstable/yes` — some checks failed, but the PR can still be merged
