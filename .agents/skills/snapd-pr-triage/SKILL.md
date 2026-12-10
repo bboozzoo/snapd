@@ -51,11 +51,15 @@ the newest Tests run on HEAD), `tests re-runs` (attempts − 1), `tests pending`
 Other raw `mergeable_state` values (`behind`, `draft`, `has_hooks`, ...)
 are passed through unchanged.
 
-Below the table the script prints a summary block: `The following PRs can be
-merged:` followed by one ` - <PR html_url>` line per mergeable PR, or `No PRs
-can be merged` when none are. A PR counts as mergeable when its `mergeable`
-column is `yes` or `unstable/yes`. Reproduce that block verbatim under the
-rendered table.
+Below the table the script prints the placeholder line `
+<summary of what can be merged or not>`. Replace it with the summary block:
+
+- A PR counts as mergeable when its `mergeable` column is `yes` or
+  `unstable/yes`.
+- If at least one listed PR is mergeable, print `The following PRs can be
+  merged:` followed by one ` - https://github.com/canonical/snapd/pull/<n>`
+  line per mergeable PR, in table order.
+- Otherwise print exactly `No PRs can be merged`.
 
 ## API facts and gotchas (encode these in every run)
 

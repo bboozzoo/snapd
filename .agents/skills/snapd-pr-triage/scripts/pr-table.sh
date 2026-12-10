@@ -44,8 +44,6 @@ prs="$(
   } | sort -un
 )"
 
-merge_urls=''
-
 echo '#id	title	mergeable	tests_reached	tests_attempts	tests_reruns	tests_pending'
 
 for pr in $prs; do
@@ -65,13 +63,6 @@ for pr in $prs; do
     dirty) mergeable='conflicts' ;;
     *) mergeable="$(jq -r .mergeable_state <<<"$d")" ;;
   esac
-
-  # A PR can be merged when mergeable is 'yes' (all checks passed) or
-  # 'unstable/yes' (checks failed but merge is still allowed).
-  can_merge=0
-  if [ "$mergeable" = yes ] || [ "$mergeable" = 'unstable/yes' ]; then
-    can_merge=1
-  fi
 
   if [ "$draft" = true ] && [ "$include_drafts" != 1 ]; then
     continue
@@ -97,9 +88,6 @@ for pr in $prs; do
 
   if [ "$(jq length <<<"$runs")" -eq 0 ]; then
     printf '%s\t%s\t%s\tno\t-\t-\tno\n' "$pr" "$title" "$mergeable"
-    if [ "$can_merge" = 1 ]; then
-      merge_urls="$merge_urls $(jq -r .html_url <<<"$d")"
-    fi
     continue
   fi
 
@@ -113,17 +101,7 @@ for pr in $prs; do
   fi
   printf '%s\t%s\t%s\tyes\t%s\t%s\t%s\n' \
     "$pr" "$title" "$mergeable" "$attempts" "$((attempts - 1))" "$pending"
-  if [ "$can_merge" = 1 ]; then
-    merge_urls="$merge_urls $(jq -r .html_url <<<"$d")"
-  fi
 done
 
 echo
-if [ -n "$merge_urls" ]; then
-  echo 'The following PRs can be merged:'
-  for url in $merge_urls; do
-    echo " - $url"
-  done
-else
-  echo 'No PRs can be merged'
-fi
+echo '<summary of what can be merged or not>'
